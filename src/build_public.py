@@ -1,6 +1,6 @@
 import json, re, os, shutil, html
 B=os.path.dirname(os.path.abspath(__file__)); P=os.path.join(B,'..','public'); DOMAIN='https://nesvyatoy.com'
-VERIFY='<meta name="google-site-verification" content="vln_nYxijNizBhmy1Mnr1k6YUup99dOxznCkslXGnzs" />'
+VERIFY='<meta name="google-site-verification" content="vln_nYxijNizBhmy1Mnr1k6YUup99dOxznCkslXGnzs" /><meta name="yandex-verification" content="cacaa99332dd7e12" />'
 src=open(os.path.join(B,'..','index.html'),encoding='utf-8').read()
 S=json.loads(re.search(r'<script type="application/json" id="state">(.*?)</script>',src,re.S).group(1))
 css=re.search(r'<style id="css">(.*?)</style>',src,re.S).group(1)
