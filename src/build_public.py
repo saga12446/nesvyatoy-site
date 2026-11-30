@@ -1,5 +1,6 @@
 import json, re, os, shutil, html
 B=os.path.dirname(os.path.abspath(__file__)); P=os.path.join(B,'..','public'); DOMAIN='https://nesvyatoy.com'
+VERIFY='<meta name="google-site-verification" content="vln_nYxijNizBhmy1Mnr1k6YUup99dOxznCkslXGnzs" />'
 src=open(os.path.join(B,'..','index.html'),encoding='utf-8').read()
 S=json.loads(re.search(r'<script type="application/json" id="state">(.*?)</script>',src,re.S).group(1))
 css=re.search(r'<style id="css">(.*?)</style>',src,re.S).group(1)
@@ -37,7 +38,7 @@ head=lambda title,d,url: f'''<!doctype html><html lang="ru"><head><meta charset=
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">'''
 st=json.dumps(S,ensure_ascii=False).replace('<','\\u003c')
 noscript='<noscript><h1>NE SVYATOY — '+E(S['tagline'])+'</h1><p>'+E(S['about'])+'</p><ul>'+''.join(f'<li><a href="/pesni/{slug(s["title"])}/">{E(s["title"])}</a></li>' for s in S['songs'])+'</ul></noscript>'
-idx=head('NE SVYATOY — песни о жизни, клипы и тексты песен',desc,DOMAIN+'/')+f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script><style id="css">{css}</style></head><body><div id="app"></div>{noscript}<script type="application/json" id="state">{st}</script><script id="main">{main}</script></body></html>'
+idx=head('NE SVYATOY — песни о жизни, клипы и тексты песен',desc,DOMAIN+'/')+VERIFY+f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script><style id="css">{css}</style></head><body><div id="app"></div>{noscript}<script type="application/json" id="state">{st}</script><script id="main">{main}</script></body></html>'
 open(os.path.join(P,'index.html'),'w',encoding='utf-8').write(idx)
 # song pages
 views={v['id']:v for v in S['videos']}
