@@ -69,7 +69,20 @@ def from_api(key):
     return vids, {'subs': int(st.get('subscriberCount', 0)), 'views': int(st.get('viewCount', 0))}
 
 def from_rss():
-    x = get(f'https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}')
+    import time
+    urls = [f'https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}',
+            f'https://www.youtube.com/feeds/videos.xml?playlist_id=UU{CHANNEL[2:]}']
+    x, err = None, None
+    for attempt in range(4):
+        for u in urls:
+            try:
+                x = get(u); break
+            except Exception as e:
+                err = e
+        if x: break
+        time.sleep(15 * (attempt + 1))
+    if not x:
+        raise RuntimeError(f'YouTube RSS недоступна: {err}')
     ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015', 'media': 'http://search.yahoo.com/mrss/'}
     vids = []
     for e in ET.fromstring(x).findall('a:entry', ns):
@@ -172,7 +185,10 @@ def main():
     elif key:
         vids, chan = from_api(key); src = 'api'
     else:
-        vids, _ = from_rss(); src = 'rss'
+        try:
+            vids, _ = from_rss(); src = 'rss'
+        except Exception as e:
+            print('Пропуск: не удалось получить ленту YouTube, попробую в следующий раз.', e); return
     cfg_p = os.path.join(ROOT, 'analytics.json')
     cfg = json.load(open(cfg_p)) if os.path.exists(cfg_p) else {}
     idx_p = os.path.join(ROOT, 'index.html')
