@@ -1,0 +1,31 @@
+name: Обновление сайта с YouTube
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # каждые 6 часов
+  workflow_dispatch: {}       # кнопка «Run workflow» для запуска вручную
+permissions:
+  contents: write
+concurrency: site-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Обновить видео, просмотры и страницы песен
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: python3 tools/update.py
+      - name: Сохранить изменения
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "nesvyatoy-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Автообновление: новые видео и просмотры с YouTube"
+            git push
+          else
+            echo "Изменений нет"
+          fi
